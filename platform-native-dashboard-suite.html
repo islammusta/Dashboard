@@ -1,0 +1,2163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Platform Dashboards</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --hub: #20242b;
+      --hub-soft: #2a3039;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --soft: #f7f8fa;
+      --line: #dce2ea;
+      --text: #1f2328;
+      --muted: #626b77;
+      --accent: #1a73e8;
+      --accent-2: #34a853;
+      --shadow: 0 12px 28px rgba(28, 34, 42, .08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    .hub {
+      background: var(--hub);
+      color: #f8fafc;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 14px;
+    }
+
+    .hub-brand {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 2px 4px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+
+    .hub-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #226ee8, #0f8b7e);
+      color: white;
+      font-weight: 850;
+    }
+
+    .hub-brand h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .hub-brand span {
+      display: block;
+      margin-top: 4px;
+      color: #b9c2cf;
+      font-size: 12px;
+    }
+
+    .hub-label {
+      margin: 0 6px 6px;
+      color: #b9c2cf;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .platform-list {
+      display: grid;
+      gap: 6px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .platform-switch {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: 9px;
+      align-items: center;
+      padding: 6px 8px;
+      background: transparent;
+      color: #f8fafc;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .platform-switch:hover,
+    .platform-switch.active {
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--platform-color, #226ee8) 28%, var(--hub-soft)), var(--hub-soft));
+      border-color: rgba(255,255,255,.08);
+      box-shadow: inset 3px 0 0 var(--platform-color, #226ee8);
+    }
+
+    .switch-logo,
+    .native-logo,
+    .avatar {
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 850;
+      flex: 0 0 auto;
+    }
+
+    .switch-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0,0,0,.18);
+    }
+
+    .brand-img {
+      width: 24px;
+      height: 24px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .brand-fallback {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: var(--accent, #226ee8);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .switch-copy {
+      min-width: 0;
+    }
+
+    .switch-copy strong,
+    .switch-copy span {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .switch-copy strong {
+      font-size: 13px;
+    }
+
+    .switch-copy span {
+      margin-top: 3px;
+      color: #b9c2cf;
+      font-size: 11px;
+    }
+
+    .connection-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #8c96a4;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+    }
+
+    .connection-dot.connected {
+      background: #37c878;
+    }
+
+    .connection-dot.review {
+      background: #f4b43a;
+    }
+
+    .connection-dot.missing {
+      background: #e25b5b;
+    }
+
+    .hub-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 9px;
+      padding: 11px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #c7d0dc;
+      font-size: 12px;
+    }
+
+    .footer-row strong {
+      color: white;
+    }
+
+    .workspace {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 34%),
+        var(--workspace-bg, #fff);
+    }
+
+    .workspace .dashboard-area,
+    .workspace .native-sidebar {
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .workspace.is-switching .dashboard-area,
+    .workspace.is-switching .native-sidebar {
+      opacity: .24;
+      transform: translateY(8px);
+    }
+
+    .native-sidebar {
+      min-height: 100vh;
+      border-right: 1px solid var(--native-line, #dadce0);
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 210px),
+        var(--native-nav, #fff);
+      color: var(--native-text, #3c4043);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .native-brand {
+      min-height: 66px;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 13px 18px;
+    }
+
+    .native-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 12px;
+      box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .native-brand h2 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+
+    .native-brand span {
+      display: block;
+      margin-top: 2px;
+      color: var(--native-muted, #5f6368);
+      font-size: 12px;
+    }
+
+    .search-box {
+      margin: 0 16px 12px;
+      min-height: 39px;
+      border: 1px solid var(--native-line, #dadce0);
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+      padding: 0 12px;
+      color: var(--native-muted, #5f6368);
+      background: var(--search-bg, #fff);
+      font-size: 13px;
+    }
+
+    .search-box input {
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    .search-box input::placeholder {
+      color: var(--native-muted, #5f6368);
+    }
+
+    .native-section {
+      padding: 12px 8px;
+      border-top: 1px solid var(--native-line, #dadce0);
+    }
+
+    .native-section:first-of-type {
+      border-top: 0;
+    }
+
+    .native-title {
+      margin: 0 14px 8px;
+      color: var(--native-muted, #5f6368);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .native-link {
+      width: 100%;
+      min-height: 38px;
+      border: 0;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 0 12px;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      font-weight: 560;
+    }
+
+    .native-link.active {
+      background: var(--selected-bg, #eef3fd);
+      color: var(--selected-text, var(--accent));
+      font-weight: 760;
+    }
+
+    .native-link.hidden-by-search {
+      display: none;
+    }
+
+    .native-link span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .native-link small {
+      color: var(--native-muted, #5f6368);
+      font-size: 11px;
+    }
+
+    .plan-box {
+      margin-top: auto;
+      min-height: 74px;
+      border-top: 1px solid var(--native-line, #dadce0);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 18px;
+      color: var(--native-muted, #5f6368);
+      font-size: 12px;
+    }
+
+    .plan-box strong {
+      display: block;
+      color: var(--native-text, #3c4043);
+      font-size: 14px;
+    }
+
+    .native-main {
+      min-width: 0;
+      min-height: 100vh;
+      background: var(--workspace-bg, #fff);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 62px;
+    }
+
+    .dashboard-area {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
+
+    .native-top {
+      min-height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--native-line, #dadce0);
+      background: var(--top-bg, #fff);
+    }
+
+    .project-select {
+      min-height: 38px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--native-text, #202124);
+      font-weight: 650;
+      padding: 0 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .native-button,
+    .ghost-button {
+      min-height: 38px;
+      border: 1px solid var(--native-line, #dadce0);
+      border-radius: 999px;
+      padding: 0 16px;
+      background: #fff;
+      color: var(--accent);
+      font-weight: 720;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .native-button.primary {
+      border-color: color-mix(in srgb, var(--accent) 82%, #111);
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent-2) 52%, var(--accent)));
+      color: #fff;
+      box-shadow: 0 10px 20px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      font-size: 15px;
+    }
+
+    .native-tabs {
+      min-height: 82px;
+      display: flex;
+      align-items: end;
+      gap: 20px;
+      padding: 0 28px 18px;
+      border-bottom: 1px solid var(--native-line, #dadce0);
+      background: var(--top-bg, #fff);
+    }
+
+    .product-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-right: 6px;
+    }
+
+    .product-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: white;
+      font-weight: 850;
+      font-size: 12px;
+      box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .product-heading h3 {
+      margin: 0;
+      font-size: 23px;
+      color: var(--native-text, #202124);
+      font-weight: 520;
+    }
+
+    .tab-link {
+      padding: 0 0 9px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--native-muted, #5f6368);
+      font-weight: 650;
+    }
+
+    .tab-link.active {
+      border-color: var(--accent);
+      color: var(--native-text, #202124);
+    }
+
+    .report {
+      min-width: 0;
+      padding: 22px 34px 34px;
+      overflow: auto;
+    }
+
+    .report-toolbar {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .report-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .initial-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 850;
+    }
+
+    .report-title h1 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 560;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      border-bottom: 2px dashed #9aa0a6;
+    }
+
+    .report-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .range-pill,
+    .icon-pill,
+    .date-input {
+      min-height: 36px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--soft);
+      color: var(--native-text, #202124);
+      padding: 0 10px;
+      font-weight: 650;
+      font-size: 13px;
+    }
+
+    .date-input {
+      width: 142px;
+      border-color: var(--native-line, #dadce0);
+      color: var(--native-text, #202124);
+    }
+
+    .apply-date-button {
+      min-height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--accent) 10%, #fff);
+      color: var(--accent);
+      font-weight: 800;
+      padding: 0 12px;
+    }
+
+    .icon-pill {
+      width: 36px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      min-height: 96px;
+      border: 1px solid var(--native-line, #dadce0);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .metric-card:hover,
+    .chart-card:hover,
+    .table-card:hover,
+    .insight-card:hover {
+      box-shadow: 0 10px 24px rgba(28, 34, 42, .08);
+    }
+
+    .metric-card span {
+      color: var(--native-muted, #5f6368);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .metric-card strong {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .metric-card small {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .chart-card,
+    .table-card,
+    .insight-card {
+      border: 1px solid var(--native-line, #dadce0);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--native-shadow, none);
+    }
+
+    .chart-card {
+      min-height: 310px;
+      padding: 16px 16px 12px;
+      margin-bottom: 16px;
+    }
+
+    .chart-header,
+    .table-header {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .chart-header h4,
+    .table-header h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 760;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--native-muted, #5f6368);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--dot);
+    }
+
+    .line-chart {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-top: 1px solid #eef1f4;
+    }
+
+    .table-card {
+      overflow: hidden;
+    }
+
+    .table-header {
+      margin: 0;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--native-line, #dadce0);
+    }
+
+    .table-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--native-muted, #5f6368);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--native-line, #dadce0);
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--native-muted, #5f6368);
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--table-head, #fff);
+    }
+
+    .sort-heading {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    td strong {
+      color: var(--link-color, var(--accent));
+      font-weight: 760;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: #e8f5e9;
+      color: #137333;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .status-chip.warn {
+      background: #fff4d8;
+      color: #8a5a00;
+    }
+
+    .right-rail {
+      border-left: 1px solid var(--native-line, #dadce0);
+      background: var(--rail-bg, #fff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 0;
+    }
+
+    .rail-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      color: var(--native-muted, #5f6368);
+      font-weight: 850;
+    }
+
+    .rail-btn.featured {
+      background: color-mix(in srgb, var(--accent) 14%, white);
+      color: var(--accent);
+    }
+
+    .native-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .insight-card {
+      padding: 14px;
+      display: grid;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .insight-card h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .insight-card p {
+      margin: 0;
+      color: var(--native-muted, #5f6368);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e8edf3;
+      overflow: hidden;
+    }
+
+    .progress-bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width .35s ease;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: 380px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: #18202a;
+      color: white;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, .22);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 50;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, .42);
+      z-index: 40;
+      opacity: 1;
+      transition: opacity .18s ease;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: min(560px, 100%);
+      border-radius: var(--radius);
+      border: 1px solid #d7dee8;
+      background: #fff;
+      box-shadow: 0 22px 60px rgba(15, 23, 42, .28);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      min-height: 62px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #e5e9f0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .setup-row {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      border: 1px solid #e5e9f0;
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    .setup-row strong {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--accent);
+    }
+
+    .modal-actions {
+      padding: 14px 18px;
+      border-top: 1px solid #e5e9f0;
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .firebase {
+      --accent: #1a73e8;
+      --accent-2: #34a853;
+      --native-text: #3c4043;
+      --native-muted: #5f6368;
+      --native-line: #dadce0;
+      --selected-bg: #f1f3f4;
+      --selected-text: #202124;
+      --workspace-bg: #fff;
+      --search-bg: #fff;
+      --link-color: #0b57d0;
+    }
+
+    .ga4 {
+      --accent: #f9ab00;
+      --accent-2: #1e8e3e;
+      --native-text: #202124;
+      --native-muted: #5f6368;
+      --native-line: #dadce0;
+      --selected-bg: #fff4d7;
+      --selected-text: #202124;
+      --workspace-bg: #f8fafd;
+      --link-color: #1a73e8;
+    }
+
+    .googleads {
+      --accent: #1a73e8;
+      --accent-2: #34a853;
+      --native-text: #202124;
+      --native-muted: #5f6368;
+      --native-line: #dadce0;
+      --selected-bg: #e8f0fe;
+      --selected-text: #174ea6;
+      --workspace-bg: #f8fafd;
+      --table-head: #f8fafd;
+    }
+
+    .meta {
+      --accent: #0866ff;
+      --accent-2: #10a37f;
+      --native-nav: #f7f8fb;
+      --native-text: #1c1e21;
+      --native-muted: #65676b;
+      --native-line: #d9dde5;
+      --selected-bg: #e7f3ff;
+      --selected-text: #0866ff;
+      --workspace-bg: #f0f2f5;
+      --native-shadow: 0 1px 2px rgba(0,0,0,.08);
+    }
+
+    .tiktok {
+      --accent: #ff0050;
+      --accent-2: #00f2ea;
+      --native-nav: #111318;
+      --native-text: #161823;
+      --native-muted: #6b7280;
+      --native-line: #e5e7eb;
+      --selected-bg: #20242b;
+      --selected-text: #fff;
+      --workspace-bg: #f6f7f9;
+      --search-bg: #1d222a;
+      --table-head: #f6f7f9;
+    }
+
+    .tiktok .native-sidebar,
+    .tiktok .native-title,
+    .tiktok .native-link small,
+    .tiktok .native-brand span {
+      color: #aab3c2;
+    }
+
+    .tiktok .native-brand h2,
+    .tiktok .native-link {
+      color: #fff;
+    }
+
+    .xads {
+      --accent: #111111;
+      --accent-2: #1d9bf0;
+      --native-nav: #fff;
+      --native-text: #0f1419;
+      --native-muted: #536471;
+      --native-line: #dbe1e7;
+      --selected-bg: #eff3f4;
+      --selected-text: #0f1419;
+      --workspace-bg: #fff;
+      --link-color: #0f1419;
+    }
+
+    .linkedin {
+      --accent: #0a66c2;
+      --accent-2: #057642;
+      --native-text: #1f2328;
+      --native-muted: #666;
+      --native-line: #d0d6df;
+      --selected-bg: #eaf3ff;
+      --selected-text: #0a66c2;
+      --workspace-bg: #f3f2ef;
+      --native-shadow: 0 1px 3px rgba(0,0,0,.1);
+    }
+
+    .gsc {
+      --accent: #1a73e8;
+      --accent-2: #34a853;
+      --native-text: #202124;
+      --native-muted: #5f6368;
+      --native-line: #dadce0;
+      --selected-bg: #e8f0fe;
+      --selected-text: #174ea6;
+      --workspace-bg: #fff;
+    }
+
+    .semrush {
+      --accent: #ff642d;
+      --accent-2: #00a885;
+      --native-nav: #111827;
+      --native-text: #172033;
+      --native-muted: #69758a;
+      --native-line: #e1e7ef;
+      --selected-bg: #283244;
+      --selected-text: #fff;
+      --workspace-bg: #f4f7fb;
+      --table-head: #f4f7fb;
+    }
+
+    .semrush .native-sidebar,
+    .semrush .native-title,
+    .semrush .native-brand span {
+      color: #aab3c2;
+    }
+
+    .semrush .native-brand h2,
+    .semrush .native-link {
+      color: #fff;
+    }
+
+    .ahrefs {
+      --accent: #2f6fed;
+      --accent-2: #ff8b00;
+      --native-text: #172033;
+      --native-muted: #667085;
+      --native-line: #dce4ef;
+      --selected-bg: #eaf1ff;
+      --selected-text: #2f6fed;
+      --workspace-bg: #f5f7fb;
+      --table-head: #f5f7fb;
+    }
+
+    @media (max-width: 1240px) {
+      .native-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side-stack {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .hub,
+      .native-sidebar {
+        position: static;
+        height: auto;
+        min-height: auto;
+      }
+
+      .platform-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+      }
+
+      .native-main {
+        grid-template-columns: 1fr;
+      }
+
+      .right-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .platform-list,
+      .metrics-grid,
+      .side-stack {
+        grid-template-columns: 1fr;
+      }
+
+      .native-tabs,
+      .native-top,
+      .report-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .report {
+        padding: 16px;
+      }
+
+      .table-card {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="hub" aria-label="Unified platform menu">
+      <div class="hub-brand">
+        <div class="hub-mark">UH</div>
+        <div>
+          <h1>Unified Hub</h1>
+          <span>All dashboards in one place</span>
+        </div>
+      </div>
+      <section>
+        <p class="hub-label">Platforms</p>
+        <nav class="platform-list" id="platformList"></nav>
+      </section>
+      <div class="hub-footer">
+        <div class="footer-row"><span>Connected</span><strong>7 / 10</strong></div>
+        <div class="footer-row"><span>Shared menu</span><strong>Native views</strong></div>
+        <div class="footer-row"><span>Mode</span><strong>Prototype</strong></div>
+      </div>
+    </aside>
+
+    <section class="workspace firebase" id="workspace">
+      <aside class="native-sidebar" aria-label="Platform menu">
+        <div class="native-brand">
+          <div class="native-logo" id="nativeLogo">F</div>
+          <div>
+            <h2 id="nativeName">Firebase</h2>
+            <span id="nativeSubtitle">App analytics</span>
+          </div>
+        </div>
+        <div class="search-box">
+          <strong>Q</strong>
+          <input id="platformSearch" type="search" placeholder="Search for products" aria-label="Search this platform">
+        </div>
+        <div id="nativeMenu"></div>
+        <div class="plan-box">
+          <div>
+            <strong id="planName">Spark</strong>
+            <span id="planText">No-cost project</span>
+          </div>
+          <button class="ghost-button" id="upgradeButton">Upgrade</button>
+        </div>
+      </aside>
+
+      <main class="native-main">
+        <section class="dashboard-area">
+          <header class="native-top">
+            <select class="project-select" id="projectSelect" aria-label="Current account">
+              <option>Save In Gold FZCO</option>
+              <option>Acme Marketing</option>
+              <option>Client Portfolio</option>
+            </select>
+            <div class="top-actions">
+              <button class="native-button" id="originalButton">Open original</button>
+              <button class="native-button primary" id="connectButton">Connected</button>
+              <div class="avatar">S</div>
+            </div>
+          </header>
+
+          <nav class="native-tabs" id="nativeTabs"></nav>
+
+          <section class="report">
+            <div class="report-toolbar">
+              <div class="report-title">
+                <div class="initial-badge" id="initialBadge">A</div>
+                <h1 id="reportTitle">Events: Event name</h1>
+              </div>
+              <div class="report-controls">
+                <span class="range-pill" id="dateRange">Last 28 days</span>
+                <span class="range-pill" id="dateText">Jun 10 - Jul 7, 2026</span>
+                <input class="date-input" id="startDateInput" type="date" value="2026-06-10" aria-label="Start date">
+                <input class="date-input" id="endDateInput" type="date" value="2026-07-07" aria-label="End date">
+                <button class="apply-date-button" id="applyDateButton">Apply</button>
+                <button class="icon-pill" id="shareButton" title="Share">S</button>
+                <button class="icon-pill" id="exportButton" title="Export">E</button>
+              </div>
+            </div>
+
+            <div class="metrics-grid" id="metricsGrid"></div>
+
+            <div class="native-layout">
+              <div>
+                <section class="chart-card">
+                  <div class="chart-header">
+                    <h4 id="chartTitle">Trend</h4>
+                    <div class="legend" id="chartLegend"></div>
+                  </div>
+                  <canvas class="line-chart" id="nativeChart" width="960" height="250"></canvas>
+                </section>
+
+                <section class="table-card">
+                  <div class="table-header">
+                    <h4 id="tableTitle">Events</h4>
+                    <div class="table-tools">
+                      <span>Rows per page: 10</span>
+                      <span>1-10 of 15</span>
+                    </div>
+                  </div>
+                  <div class="table-wrap">
+                    <table id="nativeTable"></table>
+                  </div>
+                </section>
+              </div>
+
+              <aside class="side-stack" id="sideStack"></aside>
+            </div>
+          </section>
+        </section>
+
+        <aside class="right-rail" aria-label="Platform tools">
+          <button class="rail-btn">?</button>
+          <button class="rail-btn featured">*</button>
+          <button class="rail-btn">B</button>
+          <button class="rail-btn">A</button>
+          <button class="rail-btn">M</button>
+        </aside>
+      </main>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="connectionModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Connect platform</h3>
+        <button class="icon-pill" id="closeModalButton" title="Close">X</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="native-button" id="testConnectionButton">Test source</button>
+        <button class="native-button primary" id="startSetupButton">Start setup</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const platforms = [
+      {
+        id: "firebase",
+        appClass: "firebase",
+        name: "Firebase",
+        originalUrl: "https://console.firebase.google.com/",
+        short: "F",
+        type: "App analytics",
+        accent: "#f57c00",
+        accent2: "#1a73e8",
+        connection: "connected",
+        project: "Save In Gold FZCO",
+        search: "Search for products",
+        plan: ["Spark", "No-cost project"],
+        productTitle: "Analytics",
+        productSub: "Events",
+        reportTitle: "Events: Event name",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "View more in Google Analytics",
+        tabs: ["Analytics", "Events", "Audiences", "Performance"],
+        menu: [
+          ["Project shortcuts", ["Events", "Realtime Analytics", "Audiences", "Analytics Dashboard", "Performance", "Show all"]],
+          ["Product categories", ["Databases & Storage", "Security", "AI services", "Hosting & Serverless"]]
+        ],
+        metrics: [["Event count", "342", "+41%"], ["Total users", "10", "+10%"], ["Events per user", "34.20", "+8%"], ["Revenue", "$0.00", "0%"]],
+        legend: [["Total", "#0086c9"], ["user_engagement", "#1a73e8"], ["screen_view", "#8bc34a"], ["new_test_ads_event", "#e91e63"], ["session_start", "#fbbc04"]],
+        chart: [[1,1,1,1,1,1,1,1,4,28,72,24,64],[1,1,1,1,1,1,1,1,6,12,40,24,14],[0,0,0,0,0,0,0,0,4,8,12,0,30],[0,0,0,0,0,0,0,0,0,6,11,0,4]],
+        tableTitle: "Event table",
+        columns: ["Event name", "Event count", "Total users", "Event count per active user", "Total revenue"],
+        rows: [
+          ["Total", "342", "10", "34.20", "$0.00"],
+          ["user_engagement", "142 (41.52%)", "10 (100%)", "14.20", "$0.00"],
+          ["screen_view", "62 (18.13%)", "10 (100%)", "6.20", "$0.00"],
+          ["new_test_ads_event", "29 (8.48%)", "9 (90%)", "3.22", "$0.00"],
+          ["session_start", "24 (7.02%)", "8 (80%)", "3.00", "$0.00"]
+        ],
+        insights: [["GA4 linked", "Firebase app analytics is connected to the same GA4 property."], ["Realtime", "10 active users detected in the last report window."], ["Next action", "Connect Crashlytics export for app quality views."]]
+      },
+      {
+        id: "ga4",
+        appClass: "ga4",
+        name: "GA4",
+        originalUrl: "https://analytics.google.com/analytics/web/",
+        short: "GA",
+        type: "Web and app analytics",
+        accent: "#f9ab00",
+        accent2: "#1e8e3e",
+        connection: "connected",
+        project: "GA4 Property - Save In Gold",
+        search: "Search reports",
+        plan: ["Property", "GA4 Data API ready"],
+        productTitle: "Reports",
+        productSub: "Engagement",
+        reportTitle: "Reports snapshot",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open GA4",
+        tabs: ["Reports", "Realtime", "Explore", "Advertising", "Admin"],
+        menu: [
+          ["Life cycle", ["Realtime", "Acquisition", "Engagement", "Monetization", "Retention"]],
+          ["Business objectives", ["Generate leads", "Drive online sales", "Raise brand awareness"]]
+        ],
+        metrics: [["Active users", "486k", "+12%"], ["Sessions", "701k", "+9%"], ["Key events", "20.4k", "+18%"], ["Revenue", "$286k", "+16%"]],
+        legend: [["Users", "#f9ab00"], ["Sessions", "#1a73e8"], ["Revenue", "#1e8e3e"]],
+        chart: [[28,34,38,42,45,51,48,56,61,64,72,78,82],[35,39,41,47,52,55,58,60,66,70,74,88,91],[18,21,24,28,30,34,36,39,44,49,52,58,63]],
+        tableTitle: "Channel performance",
+        columns: ["Channel", "Users", "Sessions", "Key events", "Revenue"],
+        rows: [
+          ["Paid Search", "168,430", "214,908", "8,240", "$121,300"],
+          ["Organic Search", "142,102", "188,744", "5,910", "$74,820"],
+          ["Paid Social", "81,620", "107,228", "3,422", "$51,406"],
+          ["Direct", "62,908", "94,015", "2,104", "$27,980"],
+          ["Referral", "30,940", "45,902", "724", "$10,494"]
+        ],
+        insights: [["Attribution note", "GA4 conversions may not match ad platforms because of attribution and consent settings."], ["Top page", "/pricing generated the strongest conversion rate."], ["AI recommendation", "Compare paid traffic against Search Console queries for landing page expansion."]]
+      },
+      {
+        id: "googleads",
+        appClass: "googleads",
+        name: "Google Ads",
+        originalUrl: "https://ads.google.com/aw/overview",
+        short: "G",
+        type: "Campaign manager",
+        accent: "#1a73e8",
+        accent2: "#34a853",
+        connection: "connected",
+        project: "Google Ads Manager Account",
+        search: "Search campaigns",
+        plan: ["Billing", "Developer token active"],
+        productTitle: "Campaigns",
+        productSub: "Overview",
+        reportTitle: "Campaigns",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open Google Ads",
+        tabs: ["Overview", "Campaigns", "Recommendations", "Insights", "Tools"],
+        menu: [
+          ["Campaigns", ["Overview", "Campaigns", "Ad groups", "Ads", "Assets", "Search terms"]],
+          ["Audiences", ["Audiences", "Locations", "Devices", "Change history"]]
+        ],
+        metrics: [["Cost", "$58.2k", "+6%"], ["Conversions", "1,531", "+13%"], ["CPA", "$38.02", "-7%"], ["Conv. value", "$212k", "+19%"]],
+        legend: [["Cost", "#1a73e8"], ["Conversions", "#34a853"], ["CPA", "#fbbc04"]],
+        chart: [[45,50,48,52,60,66,64,70,75,79,83,88,91],[22,26,28,32,36,39,42,45,49,52,58,64,70],[55,52,51,49,47,44,45,41,38,37,35,34,33]],
+        tableTitle: "Campaigns",
+        columns: ["Campaign", "Status", "Cost", "Conversions", "CPA"],
+        rows: [
+          ["Search - Brand", "Eligible", "$8,402", "412", "$20.39"],
+          ["Search - Non Brand", "Eligible", "$21,880", "604", "$36.23"],
+          ["Performance Max - GCC", "Limited by budget", "$18,242", "358", "$50.95"],
+          ["YouTube Remarketing", "Eligible", "$5,906", "74", "$79.81"],
+          ["Display Prospecting", "Paused", "$3,770", "83", "$45.42"]
+        ],
+        insights: [["Budget pacing", "Performance Max is pacing at 93% of monthly allocation."], ["Search terms", "18 low-quality queries should be excluded."], ["Opportunity", "Brand search is carrying the strongest CPA."]]
+      },
+      {
+        id: "meta",
+        appClass: "meta",
+        name: "Meta Ads",
+        originalUrl: "https://adsmanager.facebook.com/",
+        short: "M",
+        type: "Ads Manager",
+        accent: "#0866ff",
+        accent2: "#10a37f",
+        connection: "connected",
+        project: "Meta Business Portfolio",
+        search: "Search business assets",
+        plan: ["Business", "Marketing API connected"],
+        productTitle: "Ads Manager",
+        productSub: "Campaigns",
+        reportTitle: "Campaigns",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open Meta Ads",
+        tabs: ["Campaigns", "Ad sets", "Ads", "Experiments", "Reports"],
+        menu: [
+          ["Manage", ["Account overview", "Campaigns", "Ad sets", "Ads", "Audiences", "Automated rules"]],
+          ["Analyze", ["Ads reporting", "Events Manager", "Creative Hub", "Billing"]]
+        ],
+        metrics: [["Amount spent", "$42.8k", "+10%"], ["Results", "1,284", "+14%"], ["Cost/result", "$33.33", "-5%"], ["ROAS", "3.4x", "+9%"]],
+        legend: [["Spend", "#0866ff"], ["Results", "#10a37f"], ["Frequency", "#e91e63"]],
+        chart: [[30,34,33,38,45,49,52,58,63,68,72,76,80],[18,22,26,30,33,38,41,46,52,55,61,67,72],[12,14,16,18,22,24,29,34,37,42,49,55,61]],
+        tableTitle: "Campaign delivery",
+        columns: ["Campaign", "Delivery", "Budget", "Results", "Cost/result"],
+        rows: [
+          ["Lead Gen - GCC", "Active", "$18,000", "612 leads", "$29.41"],
+          ["Retargeting - Website", "Learning limited", "$9,500", "280 purchases", "$33.93"],
+          ["Creative Test - July", "Active", "$6,000", "224 leads", "$26.79"],
+          ["Awareness - Video", "Active", "$5,300", "4.8M views", "$1.10 CPM"],
+          ["Catalog Sales", "Paused", "$4,000", "168 purchases", "$23.81"]
+        ],
+        insights: [["Creative fatigue", "Top retargeting ad set frequency is rising."], ["Budget shift", "Move budget from high-frequency retargeting to the best creative test."], ["Tracking", "Pixel and CAPI should be checked before final ROAS decisions."]]
+      },
+      {
+        id: "tiktok",
+        appClass: "tiktok",
+        name: "TikTok Ads",
+        originalUrl: "https://ads.tiktok.com/i18n/home",
+        short: "TT",
+        type: "Business Center",
+        accent: "#ff0050",
+        accent2: "#00f2ea",
+        connection: "review",
+        project: "TikTok Advertiser Account",
+        search: "Search assets",
+        plan: ["Business API", "Scope review pending"],
+        productTitle: "Campaign",
+        productSub: "Reporting",
+        reportTitle: "Campaign dashboard",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open TikTok Ads",
+        tabs: ["Dashboard", "Campaign", "Reporting", "Assets", "Tools"],
+        menu: [
+          ["Ads", ["Dashboard", "Campaign", "Ad groups", "Ads", "Creative Center", "Audiences"]],
+          ["Measurement", ["Events", "Attribution", "Catalogs", "Pixels"]]
+        ],
+        metrics: [["Spend", "$18.7k", "+21%"], ["Video views", "8.2M", "+32%"], ["CPC", "$0.64", "-6%"], ["Purchases", "428", "+15%"]],
+        legend: [["Views", "#ff0050"], ["Purchases", "#00a885"], ["Thumbstop", "#111827"]],
+        chart: [[21,26,33,39,45,48,52,57,63,68,74,79,84],[8,12,15,20,24,28,34,37,43,48,54,58,62],[35,34,36,38,42,46,45,49,53,55,58,61,64]],
+        tableTitle: "Creative performance",
+        columns: ["Ad", "Status", "Spend", "Views", "Purchases"],
+        rows: [
+          ["UGC Hook 03", "Active", "$4,820", "2.4M", "138"],
+          ["Creator Review - Arabic", "Active", "$3,906", "1.7M", "91"],
+          ["Product Demo 15s", "Active", "$3,120", "1.1M", "76"],
+          ["Offer Cutdown", "Learning", "$2,980", "840k", "64"],
+          ["Lifestyle Reel", "Paused", "$1,440", "620k", "22"]
+        ],
+        insights: [["Scope status", "API reporting scope is shown as pending in this prototype."], ["Creative winner", "UGC Hook 03 has the strongest purchase volume."], ["Next test", "Create two new hooks from the top-performing opening line."]]
+      },
+      {
+        id: "xads",
+        appClass: "xads",
+        name: "X Ads",
+        originalUrl: "https://ads.x.com/",
+        short: "X",
+        type: "Campaign analytics",
+        accent: "#111111",
+        accent2: "#1d9bf0",
+        connection: "review",
+        project: "X Ads Account",
+        search: "Search campaigns",
+        plan: ["API access", "Ads API tier needed"],
+        productTitle: "Ads",
+        productSub: "Analytics",
+        reportTitle: "Campaign analytics",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open X Ads",
+        tabs: ["Campaigns", "Creatives", "Analytics", "Audiences", "Billing"],
+        menu: [
+          ["Advertising", ["Campaigns", "Line items", "Creatives", "Posts", "Audiences"]],
+          ["Measurement", ["Conversion tracking", "Website tags", "Analytics", "Billing"]]
+        ],
+        metrics: [["Spend", "$9.6k", "+4%"], ["Engagements", "88.4k", "+18%"], ["CTR", "1.8%", "+2%"], ["Leads", "203", "+11%"]],
+        legend: [["Spend", "#111111"], ["Engagements", "#1d9bf0"], ["Leads", "#17bf63"]],
+        chart: [[18,22,20,26,29,31,33,38,42,45,49,51,55],[24,29,28,31,38,41,44,48,52,56,61,67,72],[4,7,9,8,12,16,15,19,22,24,27,31,34]],
+        tableTitle: "Promoted posts",
+        columns: ["Campaign", "Status", "Spend", "Engagements", "Leads"],
+        rows: [
+          ["Launch Thread", "Active", "$3,120", "31,430", "84"],
+          ["Founder Post Boost", "Active", "$2,206", "20,084", "46"],
+          ["Retargeting", "Active", "$1,970", "14,880", "42"],
+          ["Event Promo", "Paused", "$1,226", "9,412", "18"],
+          ["Follower Growth", "Active", "$1,078", "12,594", "13"]
+        ],
+        insights: [["Access note", "X Ads API requires approved ads API access."], ["Strong post", "Launch Thread is creating the most leads."], ["Improve", "Move low-lead engagement budget into retargeting."]]
+      },
+      {
+        id: "linkedin",
+        appClass: "linkedin",
+        name: "LinkedIn Ads",
+        originalUrl: "https://www.linkedin.com/campaignmanager/",
+        short: "in",
+        type: "Campaign Manager",
+        accent: "#0a66c2",
+        accent2: "#057642",
+        connection: "connected",
+        project: "LinkedIn Ad Account",
+        search: "Search Campaign Manager",
+        plan: ["Marketing API", "r_ads_reporting granted"],
+        productTitle: "Campaign Manager",
+        productSub: "Analyze",
+        reportTitle: "Campaign groups",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open LinkedIn",
+        tabs: ["Plan", "Advertise", "Analyze", "Assets", "Account settings"],
+        menu: [
+          ["Advertise", ["Campaign groups", "Campaigns", "Ads", "Audiences", "Lead gen forms"]],
+          ["Analyze", ["Performance chart", "Demographics", "Company engagement", "Conversions"]]
+        ],
+        metrics: [["Spend", "$31.4k", "+8%"], ["Leads", "436", "+17%"], ["CPL", "$72.02", "-4%"], ["MQLs", "312", "+20%"]],
+        legend: [["Spend", "#0a66c2"], ["Leads", "#057642"], ["MQLs", "#8f5849"]],
+        chart: [[28,34,39,43,47,52,49,55,60,66,70,74,77],[16,21,25,29,33,36,39,43,47,51,57,63,68],[10,14,17,20,24,28,30,34,38,42,48,53,58]],
+        tableTitle: "B2B campaign performance",
+        columns: ["Campaign group", "Status", "Spend", "Leads", "CPL"],
+        rows: [
+          ["Enterprise GCC", "Active", "$12,880", "174", "$74.02"],
+          ["Director+ Lead Gen", "Active", "$9,214", "142", "$64.89"],
+          ["ABM Retargeting", "Active", "$4,928", "58", "$84.97"],
+          ["Webinar Registrations", "Learning", "$3,006", "44", "$68.32"],
+          ["Brand Awareness", "Paused", "$1,372", "18", "$76.22"]
+        ],
+        insights: [["Lead quality", "Director+ Lead Gen has the lowest CPL and strongest MQL rate."], ["CRM match", "Connect CRM pipeline to see revenue by account list."], ["Audience", "Company engagement should be added to the executive view."]]
+      },
+      {
+        id: "gsc",
+        appClass: "gsc",
+        name: "Search Console",
+        originalUrl: "https://search.google.com/search-console",
+        short: "SC",
+        type: "Organic search",
+        accent: "#1a73e8",
+        accent2: "#34a853",
+        connection: "connected",
+        project: "https://yourwebsite.com/",
+        search: "Inspect any URL",
+        plan: ["Verified property", "Read-only scope"],
+        productTitle: "Performance",
+        productSub: "Search results",
+        reportTitle: "Performance on Search results",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open Search Console",
+        tabs: ["Search results", "Discover", "Google News", "Pages", "Sitemaps"],
+        menu: [
+          ["Main", ["Overview", "Performance", "URL inspection"]],
+          ["Indexing", ["Pages", "Video pages", "Sitemaps", "Removals"]],
+          ["Experience", ["Core Web Vitals", "HTTPS", "Links"]]
+        ],
+        metrics: [["Total clicks", "213k", "+14%"], ["Impressions", "5.4M", "+20%"], ["Average CTR", "3.9%", "-1%"], ["Average position", "12.4", "+2"]],
+        legend: [["Clicks", "#1a73e8"], ["Impressions", "#7e57c2"], ["Position", "#fbbc04"]],
+        chart: [[32,35,37,40,42,46,49,54,58,61,65,70,74],[44,49,51,54,58,63,67,72,75,78,84,88,92],[72,70,68,66,62,60,58,55,52,49,46,43,40]],
+        tableTitle: "Queries",
+        columns: ["Query", "Clicks", "Impressions", "CTR", "Position"],
+        rows: [
+          ["marketing dashboard", "18,420", "282,002", "6.5%", "3.2"],
+          ["ads dashboard", "14,208", "240,114", "5.9%", "4.1"],
+          ["seo reporting tool", "9,842", "188,901", "5.2%", "6.8"],
+          ["analytics dashboard", "7,620", "301,440", "2.5%", "9.4"],
+          ["dashboard software", "6,404", "368,930", "1.7%", "12.8"]
+        ],
+        insights: [["CTR opportunity", "Queries in positions 4-10 have the biggest quick win."], ["Page expansion", "Create landing pages for ads dashboard and SEO reporting tool."], ["Data delay", "Backfill the last 3 days because Search Console can update late."]]
+      },
+      {
+        id: "semrush",
+        appClass: "semrush",
+        name: "SEMrush",
+        originalUrl: "https://www.semrush.com/projects/",
+        short: "S",
+        type: "SEO toolkit",
+        accent: "#ff642d",
+        accent2: "#00a885",
+        connection: "missing",
+        project: "yourwebsite.com",
+        search: "Enter domain, keyword or URL",
+        plan: ["API key", "Unit budget needed"],
+        productTitle: "Domain Overview",
+        productSub: "SEO",
+        reportTitle: "Domain overview",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open SEMrush",
+        tabs: ["Overview", "Organic Research", "Keyword Gap", "Backlinks", "Site Audit"],
+        menu: [
+          ["SEO", ["Domain Overview", "Organic Research", "Keyword Gap", "Backlink Analytics", "Position Tracking"]],
+          ["Projects", ["Site Audit", "On Page SEO Checker", "Log File Analyzer", "Reports"]]
+        ],
+        metrics: [["Authority score", "62", "+3"], ["Organic traffic", "388k", "+11%"], ["Keywords", "14.8k", "+7%"], ["Site issues", "128", "-9%"]],
+        legend: [["Traffic", "#ff642d"], ["Keywords", "#00a885"], ["Visibility", "#2f6fed"]],
+        chart: [[42,45,47,49,53,58,60,63,68,72,75,79,83],[28,31,35,38,42,44,49,53,56,60,64,68,72],[35,37,39,41,44,46,50,54,56,61,63,67,71]],
+        tableTitle: "Organic keyword movement",
+        columns: ["Keyword", "Position", "Volume", "KD", "Traffic"],
+        rows: [
+          ["marketing dashboard", "3", "12,100", "57", "12,804"],
+          ["ads reporting dashboard", "5", "6,600", "49", "6,024"],
+          ["seo dashboard", "8", "9,900", "61", "5,204"],
+          ["multi channel reporting", "11", "3,600", "42", "1,980"],
+          ["performance dashboard", "14", "8,100", "54", "1,620"]
+        ],
+        insights: [["API setup", "SEMrush needs an API key and paid API units."], ["SEO opportunity", "Position 8-14 keywords can drive quick traffic with page updates."], ["Audit", "128 technical issues should be grouped by severity."]]
+      },
+      {
+        id: "ahrefs",
+        appClass: "ahrefs",
+        name: "Ahrefs",
+        originalUrl: "https://app.ahrefs.com/",
+        short: "A",
+        type: "SEO intelligence",
+        accent: "#2f6fed",
+        accent2: "#ff8b00",
+        connection: "connected",
+        project: "yourwebsite.com",
+        search: "Search domain or keyword",
+        plan: ["API v3", "Workspace key active"],
+        productTitle: "Site Explorer",
+        productSub: "Overview",
+        reportTitle: "Overview: yourwebsite.com",
+        date: "Jun 10 - Jul 7, 2026",
+        action: "Open Ahrefs",
+        tabs: ["Overview", "Backlinks", "Organic keywords", "Top pages", "Content gap"],
+        menu: [
+          ["Explore", ["Dashboard", "Site Explorer", "Keywords Explorer", "Content Explorer", "Rank Tracker"]],
+          ["Project", ["Site Audit", "Backlinks", "Organic keywords", "Top pages", "Content gap"]]
+        ],
+        metrics: [["DR", "71", "+2"], ["Backlinks", "1.9M", "+4%"], ["Ref. domains", "18.2k", "+6%"], ["Traffic value", "$412k", "+13%"]],
+        legend: [["Organic traffic", "#2f6fed"], ["Ref domains", "#ff8b00"], ["Backlinks", "#00a885"]],
+        chart: [[46,49,52,54,57,60,64,69,73,76,80,84,88],[28,31,35,39,43,46,48,52,55,60,64,69,72],[58,59,61,62,65,67,70,72,74,76,80,83,86]],
+        tableTitle: "Top pages",
+        columns: ["Page", "Traffic", "Keywords", "Backlinks", "Value"],
+        rows: [
+          ["/blog/dashboard-tools", "44,820", "2,304", "18,402", "$61,200"],
+          ["/resources/marketing-dashboard", "31,904", "1,844", "10,920", "$48,920"],
+          ["/seo/reporting", "18,620", "988", "6,440", "$29,480"],
+          ["/ads-dashboard", "14,420", "702", "4,118", "$21,604"],
+          ["/analytics-templates", "10,308", "580", "2,944", "$14,280"]
+        ],
+        insights: [["Backlink watch", "46 lost links should be reviewed this week."], ["Content gap", "Competitors rank for cross-channel reporting keywords you do not cover."], ["API note", "Large exports should be scheduled weekly to manage API credits."]]
+      }
+    ];
+
+    let activeId = "firebase";
+    let activeMenuLabel = "";
+    let activeTabLabel = "";
+    let tableFilter = "";
+    let tableSort = { index: null, direction: 1 };
+    let activeRangeIndex = 1;
+    let toastTimer;
+    const ranges = [
+      ["Last 7 days", "Jul 1 - Jul 7, 2026", "2026-07-01", "2026-07-07"],
+      ["Last 28 days", "Jun 10 - Jul 7, 2026", "2026-06-10", "2026-07-07"],
+      ["Last 90 days", "Apr 9 - Jul 7, 2026", "2026-04-09", "2026-07-07"]
+    ];
+    const platformList = document.getElementById("platformList");
+    const workspace = document.getElementById("workspace");
+    const nativeMenu = document.getElementById("nativeMenu");
+    const nativeTabs = document.getElementById("nativeTabs");
+    const metricsGrid = document.getElementById("metricsGrid");
+    const nativeTable = document.getElementById("nativeTable");
+    const sideStack = document.getElementById("sideStack");
+    const canvas = document.getElementById("nativeChart");
+    const ctx = canvas.getContext("2d");
+
+    function platform() {
+      return platforms.find((item) => item.id === activeId);
+    }
+
+    function defaultMenuLabel(item) {
+      const allLabels = item.menu.flatMap((section) => section[1]);
+      return allLabels.includes(item.productSub) ? item.productSub : allLabels[0];
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function cleanNumber(value) {
+      const parsed = Number(String(value).replace(/[^0-9.-]/g, ""));
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function logoMarkup(id) {
+      const item = platforms.find((entry) => entry.id === id) || platform();
+      const logos = {
+        firebase: "https://cdn.simpleicons.org/firebase",
+        ga4: "https://cdn.simpleicons.org/googleanalytics",
+        googleads: "https://cdn.simpleicons.org/googleads",
+        meta: "https://cdn.simpleicons.org/meta",
+        tiktok: "https://cdn.simpleicons.org/tiktok",
+        xads: "https://cdn.simpleicons.org/x",
+        linkedin: "https://cdn.simpleicons.org/linkedin",
+        gsc: "https://cdn.simpleicons.org/googlesearchconsole",
+        semrush: "https://cdn.simpleicons.org/semrush",
+        ahrefs: "https://cdn.simpleicons.org/ahrefs"
+      };
+      const src = logos[id];
+      return `
+        <img class="brand-img" src="${src}" alt="${item.name} logo" loading="lazy" referrerpolicy="no-referrer"
+          onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+        <span class="brand-fallback" hidden>${item.short}</span>
+      `;
+    }
+
+    function formatDateLabel(value) {
+      const date = new Date(`${value}T12:00:00`);
+      return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function renderPlatformList() {
+      platformList.innerHTML = platforms.map((item) => `
+        <button class="platform-switch ${item.id === activeId ? "active" : ""}" data-id="${item.id}" style="--platform-color:${item.accent}">
+          <span class="switch-logo">${logoMarkup(item.id)}</span>
+          <span class="switch-copy">
+            <strong>${item.name}</strong>
+            <span>${item.type}</span>
+          </span>
+          <span class="connection-dot ${item.connection}"></span>
+        </button>
+      `).join("");
+
+      platformList.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => selectPlatform(button.dataset.id));
+      });
+    }
+
+    function renderNativeChrome() {
+      const item = platform();
+      workspace.className = `workspace ${item.appClass}`;
+      workspace.style.setProperty("--accent", item.accent);
+      workspace.style.setProperty("--accent-2", item.accent2);
+      document.getElementById("nativeLogo").innerHTML = logoMarkup(item.id);
+      document.getElementById("nativeName").textContent = item.name;
+      document.getElementById("nativeSubtitle").textContent = item.type;
+      document.getElementById("platformSearch").placeholder = item.search;
+      document.getElementById("platformSearch").value = tableFilter;
+      document.getElementById("projectSelect").options[0].textContent = item.project;
+      document.getElementById("planName").textContent = item.plan[0];
+      document.getElementById("planText").textContent = item.plan[1];
+      document.getElementById("originalButton").textContent = item.action;
+      document.getElementById("connectButton").textContent = item.connection === "connected" ? "Connected" : item.connection === "review" ? "Review setup" : "Connect";
+      document.getElementById("productIcon")?.remove();
+
+      nativeTabs.innerHTML = `
+        <span class="product-heading">
+          <span class="product-icon" id="productIcon">${logoMarkup(item.id)}</span>
+          <h3>${item.productTitle}</h3>
+        </span>
+        ${item.tabs.map((tab) => `<button class="tab-link ${tab === activeTabLabel ? "active" : ""}" data-label="${tab}">${tab}</button>`).join("")}
+      `;
+
+      nativeMenu.innerHTML = item.menu.map((section, sectionIndex) => `
+        <div class="native-section">
+          <p class="native-title">${section[0]}</p>
+          ${section[1].map((label, index) => `
+            <button class="native-link ${label === activeMenuLabel ? "active" : ""}" data-label="${label}">
+              <strong>${iconFor(label)}</strong>
+              <span>${label}</span>
+              ${index === 0 ? "<small>on</small>" : ""}
+            </button>
+          `).join("")}
+        </div>
+      `).join("");
+
+      nativeTabs.querySelectorAll(".tab-link").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeTabLabel = button.dataset.label;
+          nativeTabs.querySelectorAll(".tab-link").forEach((tab) => tab.classList.toggle("active", tab === button));
+          document.getElementById("reportTitle").textContent = `${item.name}: ${activeTabLabel}`;
+          document.getElementById("chartTitle").textContent = activeTabLabel;
+          showToast(`${item.name} ${activeTabLabel} view selected.`);
+        });
+      });
+
+      nativeMenu.querySelectorAll(".native-link").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeMenuLabel = button.dataset.label;
+          nativeMenu.querySelectorAll(".native-link").forEach((link) => link.classList.toggle("active", link === button));
+          document.getElementById("reportTitle").textContent = `${item.name}: ${activeMenuLabel}`;
+          document.getElementById("chartTitle").textContent = activeMenuLabel;
+          document.querySelector(".report").scrollTo({ top: 0, behavior: "smooth" });
+          showToast(`${activeMenuLabel} opened inside ${item.name}.`);
+        });
+      });
+    }
+
+    function iconFor(label) {
+      const first = label.trim().charAt(0).toUpperCase();
+      if (label.includes("Campaign")) return "C";
+      if (label.includes("Ads")) return "A";
+      if (label.includes("Performance")) return "P";
+      if (label.includes("Analytics")) return "A";
+      if (label.includes("Events")) return "E";
+      if (label.includes("Audit")) return "!";
+      if (label.includes("Backlink")) return "B";
+      return first;
+    }
+
+    function renderReport() {
+      const item = platform();
+      document.getElementById("initialBadge").textContent = item.short.substring(0, 1);
+      document.getElementById("initialBadge").style.background = item.accent;
+      document.getElementById("reportTitle").textContent = item.reportTitle;
+      if (activeMenuLabel && activeMenuLabel !== defaultMenuLabel(item)) {
+        document.getElementById("reportTitle").textContent = `${item.name}: ${activeMenuLabel}`;
+      }
+      document.getElementById("dateText").textContent = item.date;
+      document.getElementById("dateRange").textContent = ranges[activeRangeIndex][0];
+      document.getElementById("dateText").textContent = ranges[activeRangeIndex][1];
+      document.getElementById("startDateInput").value = ranges[activeRangeIndex][2];
+      document.getElementById("endDateInput").value = ranges[activeRangeIndex][3];
+      document.getElementById("chartTitle").textContent = item.productSub;
+      document.getElementById("tableTitle").textContent = item.tableTitle;
+
+      metricsGrid.innerHTML = item.metrics.map(([label, value, trend]) => `
+        <article class="metric-card">
+          <span>${label}</span>
+          <strong>${value}</strong>
+          <small>${trend}</small>
+        </article>
+      `).join("");
+
+      document.getElementById("chartLegend").innerHTML = item.legend.map(([label, color]) => `
+        <span><i style="--dot:${color}"></i>${label}</span>
+      `).join("");
+
+      renderTable();
+
+      sideStack.innerHTML = item.insights.map(([title, copy], index) => `
+        <article class="insight-card" tabindex="0" data-index="${index}">
+          <h4>${title}</h4>
+          <p>${copy}</p>
+          <div class="progress-bar"><span style="width:${70 - index * 13}%;background:${index === 1 ? item.accent2 : item.accent}"></span></div>
+        </article>
+      `).join("");
+
+      sideStack.querySelectorAll(".insight-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const insight = item.insights[Number(card.dataset.index)];
+          showToast(`${insight[0]} added to the action plan.`);
+        });
+      });
+    }
+
+    function renderTable() {
+      const item = platform();
+      const query = tableFilter.trim().toLowerCase();
+      const hasTotal = item.rows[0]?.[0] === "Total";
+      const totalRow = hasTotal ? item.rows[0] : null;
+      let rows = hasTotal ? item.rows.slice(1) : item.rows.slice();
+
+      if (query) {
+        rows = rows.filter((row) => row.join(" ").toLowerCase().includes(query));
+      }
+
+      if (tableSort.index !== null) {
+        rows.sort((a, b) => {
+          const av = cleanNumber(a[tableSort.index]);
+          const bv = cleanNumber(b[tableSort.index]);
+          if (av !== null && bv !== null) return (av - bv) * tableSort.direction;
+          return String(a[tableSort.index]).localeCompare(String(b[tableSort.index])) * tableSort.direction;
+        });
+      }
+
+      const displayRows = query ? rows : totalRow ? [totalRow, ...rows] : rows;
+      const sortMark = (index) => tableSort.index === index ? (tableSort.direction === 1 ? "up" : "down") : "";
+
+      nativeTable.innerHTML = `
+        <thead>
+          <tr>
+            ${item.columns.map((column, index) => `
+              <th><button class="sort-heading" data-index="${index}">${column} <span>${sortMark(index)}</span></button></th>
+            `).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${displayRows.map((row, index) => `
+            <tr>
+              ${row.map((cell, cellIndex) => {
+                const content = cellIndex === 0 && (index > 0 || query) ? `<strong>${cell}</strong>` : cell;
+                if (cellIndex === 1 && item.columns[cellIndex].toLowerCase().includes("status")) {
+                  return `<td><span class="status-chip ${String(cell).toLowerCase().includes("limited") || String(cell).toLowerCase().includes("learning") ? "warn" : ""}">${cell}</span></td>`;
+                }
+                return `<td>${content}</td>`;
+              }).join("")}
+            </tr>
+          `).join("") || `<tr><td colspan="${item.columns.length}">No rows match this search.</td></tr>`}
+        </tbody>
+      `;
+
+      nativeTable.querySelectorAll(".sort-heading").forEach((button) => {
+        button.addEventListener("click", () => {
+          const index = Number(button.dataset.index);
+          tableSort = tableSort.index === index ? { index, direction: tableSort.direction * -1 } : { index, direction: 1 };
+          renderTable();
+          showToast(`Sorted by ${item.columns[index]}.`);
+        });
+      });
+    }
+
+    function drawChart() {
+      const item = platform();
+      const width = canvas.width;
+      const height = canvas.height;
+      const padding = 28;
+      const all = item.chart.flat();
+      const max = Math.max(...all) + 8;
+      const min = Math.min(...all) - 8;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "#e6ebf1";
+      ctx.lineWidth = 1.5;
+
+      for (let i = 0; i < 5; i += 1) {
+        const y = padding + ((height - padding * 2) / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+      }
+
+      item.chart.forEach((series, seriesIndex) => {
+        const color = item.legend[seriesIndex]?.[1] || item.accent;
+        const points = series.map((value, index) => {
+          const x = padding + ((width - padding * 2) / (series.length - 1)) * index;
+          const y = height - padding - ((value - min) / (max - min)) * (height - padding * 2);
+          return [x, y];
+        });
+
+        if (seriesIndex === 0) {
+          const fill = ctx.createLinearGradient(0, padding, 0, height - padding);
+          fill.addColorStop(0, `${color}3d`);
+          fill.addColorStop(1, `${color}05`);
+          ctx.beginPath();
+          points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+          ctx.lineTo(width - padding, height - padding);
+          ctx.lineTo(padding, height - padding);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = seriesIndex === 0 ? 3 : 2.5;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        points.slice(-5).forEach(([x, y]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+      });
+
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText("Jun 10", padding, height - 6);
+      ctx.fillText("Jun 24", width / 2 - 18, height - 6);
+      ctx.fillText("Jul 07", width - padding - 36, height - 6);
+    }
+
+    function selectPlatform(id) {
+      if (id === activeId) {
+        showToast(`${platform().name} is already open.`);
+        return;
+      }
+
+      workspace.classList.add("is-switching");
+      setTimeout(() => {
+        activeId = id;
+        const item = platform();
+        activeMenuLabel = defaultMenuLabel(item);
+        activeTabLabel = item.productSub;
+        tableFilter = "";
+        tableSort = { index: null, direction: 1 };
+        renderPlatformList();
+        renderNativeChrome();
+        renderReport();
+        drawChart();
+        workspace.classList.remove("is-switching");
+        showToast(`${item.name} dashboard loaded.`);
+      }, 150);
+    }
+
+    document.getElementById("originalButton").addEventListener("click", () => {
+      showToast(`Opening ${platform().name} in a new tab.`);
+      window.open(platform().originalUrl, "_blank", "noopener");
+    });
+
+    document.getElementById("connectButton").addEventListener("click", () => {
+      openConnectionModal();
+    });
+
+    document.getElementById("closeModalButton").addEventListener("click", closeConnectionModal);
+    document.getElementById("connectionModal").addEventListener("click", (event) => {
+      if (event.target.id === "connectionModal") closeConnectionModal();
+    });
+    document.getElementById("startSetupButton").addEventListener("click", () => {
+      showToast(`${platform().name} setup route queued: /api/connect/${platform().id}/start`);
+      closeConnectionModal();
+    });
+    document.getElementById("testConnectionButton").addEventListener("click", () => {
+      showToast(`${platform().name} credentials test simulated.`);
+    });
+
+    document.getElementById("platformSearch").addEventListener("input", (event) => {
+      tableFilter = event.target.value;
+      renderTable();
+      nativeMenu.querySelectorAll(".native-link").forEach((button) => {
+        const label = button.dataset.label.toLowerCase();
+        button.classList.toggle("hidden-by-search", tableFilter && !label.includes(tableFilter.toLowerCase()));
+      });
+    });
+
+    document.getElementById("dateRange").addEventListener("click", () => {
+      activeRangeIndex = (activeRangeIndex + 1) % ranges.length;
+      document.getElementById("dateRange").textContent = ranges[activeRangeIndex][0];
+      document.getElementById("dateText").textContent = ranges[activeRangeIndex][1];
+      document.getElementById("startDateInput").value = ranges[activeRangeIndex][2];
+      document.getElementById("endDateInput").value = ranges[activeRangeIndex][3];
+      drawChart();
+      showToast(`Date range changed to ${ranges[activeRangeIndex][0]}.`);
+    });
+
+    document.getElementById("applyDateButton").addEventListener("click", () => {
+      const start = document.getElementById("startDateInput").value;
+      const end = document.getElementById("endDateInput").value;
+      if (!start || !end) {
+        showToast("Choose both a start date and an end date.");
+        return;
+      }
+      if (start > end) {
+        showToast("Start date must be before the end date.");
+        return;
+      }
+      const label = `${formatDateLabel(start)} - ${formatDateLabel(end)}`;
+      document.getElementById("dateRange").textContent = "Custom";
+      document.getElementById("dateText").textContent = label;
+      activeRangeIndex = 1;
+      drawChart();
+      showToast(`Custom date range applied: ${label}.`);
+    });
+
+    document.getElementById("shareButton").addEventListener("click", () => {
+      showToast(`${platform().name} dashboard share link copied.`);
+    });
+
+    document.getElementById("exportButton").addEventListener("click", () => {
+      showToast(`${platform().name} report export prepared.`);
+    });
+
+    document.getElementById("upgradeButton").addEventListener("click", () => {
+      showToast(`${platform().name} billing or plan settings opened.`);
+    });
+
+    document.getElementById("projectSelect").addEventListener("change", (event) => {
+      showToast(`Workspace changed to ${event.target.value}.`);
+    });
+
+    document.querySelectorAll(".rail-btn").forEach((button) => {
+      button.addEventListener("click", () => showToast(`${platform().name} quick tool selected.`));
+    });
+
+    window.addEventListener("resize", drawChart);
+
+    function openConnectionModal() {
+      const item = platform();
+      const status = item.connection === "connected" ? "Connected and ready to sync" : item.connection === "review" ? "Needs approval or scope review" : "Missing credentials";
+      document.getElementById("modalTitle").textContent = `${item.name} connection`;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="setup-row"><strong>1</strong><span>${status}</span></div>
+        <div class="setup-row"><strong>2</strong><span>Backend route: <b>/api/connect/${item.id}/callback</b></span></div>
+        <div class="setup-row"><strong>3</strong><span>Store tokens/API keys encrypted on the server.</span></div>
+        <div class="setup-row"><strong>4</strong><span>Schedule sync jobs and write normalized dashboard rows.</span></div>
+      `;
+      document.getElementById("connectionModal").hidden = false;
+    }
+
+    function closeConnectionModal() {
+      document.getElementById("connectionModal").hidden = true;
+    }
+
+    activeMenuLabel = defaultMenuLabel(platform());
+    activeTabLabel = platform().productSub;
+    renderPlatformList();
+    renderNativeChrome();
+    renderReport();
+    drawChart();
+  </script>
+</body>
+</html>
